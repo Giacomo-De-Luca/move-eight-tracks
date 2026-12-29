@@ -1,0 +1,43 @@
+name: Build
+
+# Every push is built and tested. A tag such as v0.1.0 also makes a release.
+# Schwung Manager finds it through release.json, which has to name the same version.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang lld bsdextrautils
+      - run: ./scripts/build.sh
+      - run: ./scripts/test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eight-tracks-module
+          path: dist/eight-tracks-module.tar.gz
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: eight-tracks-module
+      - name: Check that the tag is the module's version
+        run: test "$GITHUB_REF_NAME" = "v$(tar -xzOf eight-tracks-module.tar.gz eight-tracks/module.json | jq -r .version)"
+      - run: gh release create "$GITHUB_REF_NAME" eight-tracks-module.tar.gz --verify-tag --prerelease --title "$GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,5 @@
+.DS_Store
+build/
+dist/
+src/octopus-frames.h
+__pycache__/
