@@ -592,7 +592,8 @@ static void start(const char *dir) {
 static void *create(const char *dir, const char *json) {
     (void)json;
     run();
-    if (!g_has_thread) start(dir); /* already running if the module was opened before */
+    /* Nothing else is changed unless the maximum is 8. It may already be running, from an earlier time. */
+    if (g_raised && !g_has_thread) start(dir);
     if (g_host && g_host->log) {
         char m[160]; snprintf(m, sizeof m, "eight-tracks: %s", g_status); g_host->log(m);
     }
