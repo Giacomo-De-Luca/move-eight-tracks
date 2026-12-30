@@ -1,15 +1,15 @@
 # 8 Tracks for Ableton Move
 
-![The start-up animation: an octopus with sunglasses on eight pads](docs/octopus.gif)
-
 Increase the number of tracks per Set **from 4 to 8**, using Move's native instruments. Sets are created with 8 instruments. In Session view, **−** shows tracks 5-8 and **+** shows tracks 1-4.
+
+![The start-up animation: an octopus with sunglasses on eight pads](docs/octopus.gif)
 
 ## Requirements
 
 - Move **2.1.6**
 - [Schwung](https://schwung.dev) **1.12.0**
 
-On any other version, 8 Tracks changes nothing and your Move starts as plain Schwung. When either one updates, wait for a new version of 8 Tracks.
+On any other version, 8 Tracks changes nothing and your Move starts as plain Schwung.
 
 ## Install
 
