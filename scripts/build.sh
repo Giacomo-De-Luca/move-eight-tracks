@@ -26,9 +26,9 @@ python3 src/make-frames.py
 "$CLANG" $FLAGS -c src/octopus.c -o build/octopus.o
 $LLD -static -z noexecstack -s -o dist/eight-tracks/octopus build/octopus.o
 
-cp src/module.json src/ui.js src/entry.sh LICENSE dist/eight-tracks/
+cp src/module.json src/ui.js src/help.json src/entry.sh LICENSE dist/eight-tracks/
 chmod 755 dist/eight-tracks/dsp.so dist/eight-tracks/octopus dist/eight-tracks/entry.sh
-chmod 644 dist/eight-tracks/module.json dist/eight-tracks/ui.js dist/eight-tracks/LICENSE
+chmod 644 dist/eight-tracks/module.json dist/eight-tracks/ui.js dist/eight-tracks/help.json dist/eight-tracks/LICENSE
 
 # COPYFILE_DISABLE keeps macOS from adding its own ._ files.
 COPYFILE_DISABLE=1 tar -C dist -czf dist/eight-tracks-module.tar.gz eight-tracks

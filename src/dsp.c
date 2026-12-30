@@ -30,6 +30,9 @@
  *
  * That warning closes after 2 seconds instead of Move's usual 4.
  *
+ * After minus or plus in Session view, where only the lights change, it says which
+ * tracks show through Schwung's screen reader, which is off unless turned on.
+ *
  * New Sets get 8 tracks. Move makes one by running a loop once per track, which
  * takes a colour and a random sound from the track's own entry in two tables of
  * four. The loop now runs 8 times; tracks 5-8 get colours of their own, and a
@@ -95,6 +98,8 @@ extern int sched_setaffinity(int, size_t, const void *);
 #define SURF_CC_LED    280
 /* /dev/shm/schwung-midi-out: uint16 write_idx, uint16 read_idx, 4096 bytes */
 #define RING_SIZE      4100
+#define VOICE_SIZE     72          /* the start of a bigger file; our texts are short */
+#define VOICE_PAUSE    140         /* rounds of the worker, about 0.1 s */
 #define LIT            25          /* Move's own dim white is 24; one off tells ours apart */
 #define VA_MESSAGE     0x969560    /* bl VA_SHOW_4S, for that warning; x26 = tracks - 1 */
 #define OP_MESSAGE     0x97fdfe5bu
@@ -128,6 +133,7 @@ static uint32_t g_branch[2];       /* the branch to each stub, once built */
 static const volatile uint8_t *g_ctl;
 static const volatile uint8_t *g_surf;
 static uint8_t *g_ring;
+static uint8_t *g_voice;           /* what Schwung's screen reader says next: count, time, text */
 static const volatile uint32_t *g_seen; /* [0] view | tracks << 8, [1] times noted; by the lights stub */
 static int g_showing;              /* 1 = 1-4, 2 = 5-8; worker's copy of view_state() */
 static char g_view[2][64] = { "", "" };
@@ -540,6 +546,18 @@ static void lights(void) {
     }
 }
 
+/* The page in ui.js speaks for itself, so this is only for presses in Session view.
+ * Schwung hears its own words come back and repeats them if the text has changed by
+ * then, so quick presses are spoken once, when they stop. */
+static void speak(int pressed) {
+    static int wait;
+    if (pressed) { wait = VOICE_PAUSE; return; }
+    if (!wait || --wait || !g_voice) return;
+    snprintf((char *)g_voice + 8, VOICE_SIZE - 8, "%s", g_showing == 2 ? "Showing tracks 5 to 8" :
+             g_showing == 1 ? "Showing tracks 1 to 4" : g_view_now);
+    __atomic_fetch_add((uint32_t *)g_voice, 1, __ATOMIC_RELEASE);
+}
+
 static void *map(const char *path, int size, int write) {
     const int fd = open(path, write ? 2 : 0);
     void *p = fd < 0 ? (void *)-1 : mmap(0, (size_t)size, write ? 3 : 1, 1, fd, 0);
@@ -557,7 +575,9 @@ static void *worker(void *u) {
         const int asked = __atomic_exchange_n(&g_want, 0, __ATOMIC_ACQ_REL);
         const int pressed = session_button();
         if (asked) set_view(asked);
-        else if (pressed && pressed != view_state()) set_view(pressed);
+        const int change = !asked && pressed && pressed != view_state();
+        if (change) set_view(pressed);
+        speak(change);
         lights();
         if (!noted && g_seen && g_seen[1]) { noted = 1; if (g_host->log) g_host->log("eight-tracks: Reading Move's view"); }
         usleep(700);
@@ -574,6 +594,7 @@ static void start(const char *dir) {
     if (!g_surf) g_surf = map("/dev/shm/schwung-surface-live", SURF_SIZE, 0);
     if (g_surf && memcmp((const void *)g_surf, "SURFLV1\0\1\0\0", 12)) g_surf = 0;
     if (!g_ring) g_ring = map("/dev/shm/schwung-midi-out", RING_SIZE, 1);
+    if (!g_voice) g_voice = map("/dev/shm/schwung-screenreader", VOICE_SIZE, 1);
     char path[300];
     snprintf(path, sizeof path, "%s/dsp.so", dir ? dir : "");
     g_keep = dlopen(path, 2 | 4 | 0x1000 /* now, only if loaded, never unload */) != 0;

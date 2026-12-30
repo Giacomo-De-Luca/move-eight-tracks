@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 BUILD_ID = "1115f15680b9a8d0f134e1208dc9e5f30471ed66"
+# Pixels each character from space to ~ takes in Schwung 1.12.0's font.
+WIDTHS = "62466663446636366466666666335656666666666466666666666666666464664665666664554666666666666664246"
 # What dsp.so may ask of the C library already loaded in Move.
 LIBC = set("""close dlopen fclose fgets fopen free getpagesize getpid malloc memcmp memcpy memset mmap mprotect
 munmap open process_vm_readv process_vm_writev pthread_create pthread_join sched_setaffinity
@@ -40,7 +42,7 @@ class Package(unittest.TestCase):
         with tarfile.open(DIST / "eight-tracks-module.tar.gz") as t:
             files = {m.name: m for m in t if m.isfile()}
         self.assertEqual(set(files), {"eight-tracks/" + n for n in
-                         ("module.json", "ui.js", "dsp.so", "octopus", "entry.sh", "LICENSE")})
+                         ("module.json", "ui.js", "help.json", "dsp.so", "octopus", "entry.sh", "LICENSE")})
         for n in ("dsp.so", "octopus", "entry.sh"):
             self.assertTrue(files["eight-tracks/" + n].mode & 0o111, n)
 
@@ -73,6 +75,19 @@ class Package(unittest.TestCase):
         self.assertEqual(json.loads((ROOT / "release.json").read_text()), {
             "version": version, "download_url": "https://github.com/Giacomo-De-Luca/move-eight-tracks/releases/"
             "download/v%s/eight-tracks-module.tar.gz" % version})
+
+    def test_help_fits_the_screen(self):
+        """Schwung cuts long lines off without a word, and ignores a file without "children"."""
+        def leaves(node):
+            for c in node["children"]:
+                yield from leaves(c) if "children" in c else [c]
+        pages = list(leaves(json.loads((SRC / "help.json").read_text())))
+        self.assertTrue(pages)
+        for page in pages:
+            self.assertTrue(page["lines"], page["title"])
+            for line in [page["title"], *page["lines"]]:
+                self.assertRegex(line, r"^[ -~]*$")
+                self.assertLessEqual(sum(int(WIDTHS[ord(c) - 32]) for c in line), 124, line)
 
 
 class Entry(unittest.TestCase):

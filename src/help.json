@@ -1,0 +1,112 @@
+{
+  "title": "8 Tracks",
+  "children": [
+    {
+      "title": "What it does",
+      "lines": [
+        "Gives Move 8 tracks",
+        "that play its own",
+        "instruments.",
+        "",
+        "New Sets get 8",
+        "tracks. Sets with 4",
+        "tracks stay as they",
+        "are.",
+        "",
+        "This is a beta. Keep",
+        "a backup of your",
+        "Sets."
+      ]
+    },
+    {
+      "title": "Minus and plus",
+      "lines": [
+        "In Session view:",
+        "",
+        "Minus shows tracks",
+        "5-8.",
+        "Plus shows tracks",
+        "1-4.",
+        "",
+        "The one you can",
+        "press is lit.",
+        "",
+        "They work in Sets",
+        "with exactly 8",
+        "tracks."
+      ]
+    },
+    {
+      "title": "Starting it",
+      "lines": [
+        "Switch Move off and",
+        "on. When it says",
+        "\"press Back to",
+        "change\", press Back",
+        "and pick Move 8",
+        "tracks.",
+        "",
+        "Move remembers that",
+        "for the next starts.",
+        "",
+        "For Move without 8",
+        "tracks, pick Schwung",
+        "there."
+      ]
+    },
+    {
+      "title": "Screen reader",
+      "lines": [
+        "With Schwung's",
+        "screen reader on,",
+        "minus and plus say",
+        "which tracks show."
+      ]
+    },
+    {
+      "title": "Limits",
+      "lines": [
+        "Works only on Move",
+        "2.1.6 with Schwung",
+        "1.12.0. On any other",
+        "version it changes",
+        "nothing.",
+        "",
+        "8 tracks need more",
+        "of the processor.",
+        "Big Sets may",
+        "crackle."
+      ]
+    },
+    {
+      "title": "If it won't start",
+      "lines": [
+        "Switch Move off and",
+        "on, press Back, and",
+        "pick Schwung.",
+        "",
+        "To switch off the",
+        "octopus, make a",
+        "folder called",
+        "octopus-off in the",
+        "module's folder."
+      ]
+    },
+    {
+      "title": "Removing it",
+      "lines": [
+        "On a computer, open",
+        "move.local:7700,",
+        "then Modules and",
+        "8 Tracks, and press",
+        "Uninstall. Then",
+        "switch Move off and",
+        "on.",
+        "",
+        "Tracks 5-8 of your",
+        "Sets are then hidden",
+        "and silent."
+      ]
+    }
+  ]
+}

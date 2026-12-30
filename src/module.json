@@ -1,7 +1,7 @@
 {
     "id": "eight-tracks",
     "name": "8 Tracks",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "author": "Giacomo-De-Luca",
     "description": "Beta. Gives Move 8 tracks with its own instruments: in Session view, minus shows tracks 5-8 and plus shows 1-4. Works only on Move 2.1.6 with Schwung 1.12.0, and changes nothing on any other version. To use it, choose Move 8 tracks in the start-up menu.",
     "component_type": "tool",

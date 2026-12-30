@@ -27,6 +27,8 @@ Move remembers that choice for the next starts.
 - New Sets have 8 tracks. Tracks 5-8 start with a lead, a bass and two melodic sounds.
 - **−** and **+** switch in Session view. The one you can press is lit.
 - Sets with 4 tracks work as before, and stay at 4 tracks.
+- With Schwung's screen reader on, the Move says which tracks show after **−** and **+**.
+- There is help on the Move too: in Schwung, open Global Settings, System, Help, and find **8 Tracks** under Modules.
 
 ## If Move doesn't start
 
@@ -67,7 +69,7 @@ The module, [`dsp.c`](src/dsp.c), runs inside Move. It checks the version again,
 
 ## Build
 
-You need `clang`, `python3` and LLVM's linker (`ld.lld`, or the `rust-lld` that comes with Rust).
+You need `clang`, `python3` and LLVM's linker (`ld.lld`, or the `rust-lld` that comes with Rust). The tests also need Node.
 
 ```bash
 ./scripts/build.sh

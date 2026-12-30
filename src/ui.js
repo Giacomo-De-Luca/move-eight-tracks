@@ -1,11 +1,14 @@
 /* Shows what dsp.so found and did. Minus shows tracks 5-8 on Move's screen, plus shows 1-4.
  * Opened by entry.sh, it closes itself and gives the screen back to Move. */
+import { announce } from '/data/UserData/schwung/shared/screen_reader.mjs';
+
 const CC_BACK = 51;
 const CC_MINUS = 54;
 const CC_PLUS = 55;
 const STARTED = "/data/UserData/schwung/modules/tools/eight-tracks/started";
 const CLOSE_AFTER = 40; /* ticks with an error on screen, a fraction of a second */
 let shown = null;
+let spoken = [];
 let startup = false;
 let ticks = 0;
 
@@ -22,8 +25,21 @@ function draw(text) {
     print(0, 56, "- 5-8  + 1-4  Back", 1);
 }
 
+/* Speaks the lines that are new on screen, and the buttons once. */
+function speak(text) {
+    const lines = text.split("|");
+    const fresh = lines.filter(function(line) { return line && spoken.indexOf(line) < 0; });
+    if (!spoken.length) {
+        fresh.unshift("8 Tracks");
+        fresh.push("Minus shows tracks 5-8", "Plus shows tracks 1-4", "Back closes this page");
+    }
+    spoken = lines;
+    announce(fresh.join(". ").replace(/->/g, "to").replace(/(\d)-(\d)/g, "$1 to $2"));
+}
+
 globalThis.init = function() {
     shown = null;
+    spoken = [];
     ticks = 0;
     startup = globalThis.host_tool_file_path === "startup";
     globalThis.host_tool_file_path = "";
@@ -48,7 +64,7 @@ globalThis.tick = function() {
         closeAfterStartup();
         return;
     }
-    if (s !== shown) { shown = s; draw(s); }
+    if (s !== shown) { shown = s; draw(s); if (s) speak(s); }
     if (startup && s && ++ticks >= CLOSE_AFTER) closeAfterStartup();
 };
 
